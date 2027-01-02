@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "macros.html" import num %}{% block body %}<h2>Connections and order speed</h2><div class=scroll><table>
+<tr><th>No.<th>Account<th>Calls<th>Average ms<th>Slowest ms<th>Success %<th>Last call
+{% for r in stats %}<tr><td><b>{{loop.index}}</b><td>{{r.account}}<td><b>{{r.n}}</b><td>{{num(r.ms)}}<td>{{num(r.worst)}}<td>{{num(r.ok)}}<td>{{r.last|when}}{% endfor %}</table></div>
+<div class=scroll><table><tr><th>No.<th>Time<th>Account<th>Event<th>ms<th>Result
+{% for r in rows %}<tr><td><b>{{loop.index}}</b><td>{{r.at|when}}<td>{{r.account}}<td>{{r.call}}<td>{{num(r.ms)}}<td class="{{'up' if r.ok else 'down'}}">{{r.detail}}{% endfor %}</table></div>{% endblock %}

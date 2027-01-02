@@ -1,0 +1,25 @@
+{% from "macros.html" import num, dd %}{% from "safety.html" import safety_block %}
+{% macro breakdown(title, rows) %}<h2>{{title}}</h2><div class=scroll><table><tr><th>Group<th>Trades<th>Won<th>Lost<th>Liquidated<th>Win rate %<th>Net ₹<th>Average ₹<th>Worst move against %<th>Average hold
+{% for g in rows %}<tr><td>{{g.name}}<td>{{g.n}}<td>{{g.wins}}<td>{{g.losses}}<td>{{g.liq}}<td>{{num(g.rate)}}<td>{{num(g.net,true)}}<td>{{num(g.avg,true)}}<td>{{num(g.move)}}<td>{{g.hold|lag}}{% else %}<tr><td colspan=10>No closed trades yet.{% endfor %}</table></div>{% endmacro %}
+
+{% macro settings_table(title, first, rows) %}<h2>{{title}}</h2><div class=scroll><table><tr><th>{{first}}<th>Taken<th>Missed<th>Liquidated<th>Win rate %<th>Net ₹<th>Peak deployed ₹<th>Max drawdown ₹
+{% for g in rows %}<tr><td>{{g.name}}{% if g.on %} <b>(now)</b>{% endif %}<td>{{g['Trades taken']}}<td>{{g['Missed by limits']}}<td>{{g['Liquidated']}}<td>{{num(g['Win rate %'])}}<td>{{num(g['Net profit'],true)}}<td>{{num(g['Peak capital deployed'])}}<td>{{num(g['Max drawdown'],true)}}{% endfor %}</table></div>{% endmacro %}
+
+{% macro report(r) %}
+<h2>Weak points</h2><div class=card>{% for f in r.findings %}<p>{{f}}</p>{% else %}<p>Nothing to flag yet.</p>{% endfor %}</div>
+<h2>Capital and slots</h2><div class=stats>
+<div>Total capital ₹{{num(r.usage.capital)}}</div><div>Peak deployed ₹{{num(r.usage.peak)}}</div><div>Peak deployed, % of total{{num(100*r.usage.peak/r.usage.capital)}}</div><div>Peak capital needed to take every signal ₹{{num(r.usage.need)}}</div>
+<div>Slots you keep<b>{{r.usage.slots}}</b></div><div>Most slots used<b>{{r.usage.peak_slots}}</b></div><div>Slots to miss nothing<b>{{r.usage.need_slots}}</b></div><div>Time with all slots full<b>{{r.usage.full|lag}}</b></div></div>
+{{safety_block(r.safety)}}
+<h2>Missed signals: what each would have made</h2><div class=stats><div>Missed<b>{{r.miss.n}}</b></div><div>Would have won<b class=up>{{r.miss.wins}}</b></div><div>Would have lost<b class=down>{{r.miss.losses}}</b></div><div>Would be liquidated<b>{{r.miss.liq}}</b></div><div>Total net if all taken ₹{{num(r.miss.net,true)}}</div></div>
+<div class=scroll><table><tr><th>Symbol<th>Signal time<th>Why missed<th>Side<th>Leverage<th>Margin + added ₹<th>Gross ₹<th>Trading fees ₹<th>Net ₹<th>Max drawdown ₹<th>Hold<th>Result<th>Slots were held by
+{% for m in r.misses[:100] %}<tr><td>{{m.symbol}}<td>{{m.opened|when}}<td>{{m.note}}<td>{{'Long' if m.side=='Buy' else 'Short'}}<td>{{'%g'|format(m.leverage)}}x<td>{{num(m.margin + m.extra)}}<td>{{num(m.pnl,true)}}<td>{{num(m.fee)}}<td>{{num(m.net,true)}}<td>{{dd(m)}}<td>{{m|hold}}<td>{{'liquidated' if m.status=='liquidated' else 'won' if m.net>0 else 'lost'}}<td>{{m.holding|map(attribute='symbol')|join(', ') or '–'}}{% else %}<tr><td colspan=13>No missed signals.{% endfor %}</table></div>
+{% if r.blockers %}<h2>Trades that blocked the most signals</h2><div class=scroll><table><tr><th>Symbol<th>Opened<th>Held for<th>Signals blocked<th>Its own net ₹<th>Net of what it blocked ₹
+{% for b in r.blockers %}<tr><td>{{b.symbol}}<td>{{b.opened|when}}<td>{{b.hold|lag}}<td>{{b.count}}<td>{{num(b.own,true)}}<td>{{num(b.missed,true)}}{% endfor %}</table></div>{% endif %}
+{% if r.misses|length > 100 %}<p><small>Newest 100 of {{r.misses|length}} shown; the totals cover all.</small></p>{% endif %}<h2>Liquidations and why</h2>{% for t in r.liquidations[:30] %}<div class=card><b>{{t.symbol}}</b> {{'Long' if t.side=='Buy' else 'Short'}}, {{t.opened|when}}, net ₹{{num(t.net,true)}}{% if t.early %}<small>The price reached liquidation before the demo's next average filled, so that average never helped.</small>{% endif %}{% for l in t.lines %}<small>{{l}}</small>{% endfor %}</div>{% else %}<div class=card>No liquidations.</div>{% endfor %}
+<h2>Longest trades</h2><div class=scroll><table><tr><th>Symbol<th>Opened<th>Held for<th>Max drawdown ₹ (%)<th>Worst move against %<th>Demo averaged<th>Net ₹<th>Status
+{% for t in r.longest %}<tr><td>{{t.symbol}}<td>{{t.opened|when}}<td>{{t.hold|lag}}<td>{{dd(t)}}<td>{{num(t.move)}}<td>{{t.averages or 0}}<td>{{num(t.net if t.status!='open' else none,true)}}<td>{{t.status}}{% endfor %}</table></div>
+{{breakdown('By time held', r.by_hold)}}{{breakdown('By coin, worst first', r.by_symbol)}}{{breakdown('Long against short', r.by_side)}}{{breakdown('By how often the demo averaged', r.by_avg)}}
+{% if r.compare %}{{settings_table('Same signals: with and without copying the average', 'Method', r.compare)}}{{settings_table('Same signals with more or fewer slots', 'Slots', r.what_if)}}{% endif %}
+<p><small>A missed signal is priced on its own with your per-trade capital and leverage, so the total is not what more slots alone would earn; the slots table applies the limits. Liquidation reasons use your current top-up settings. Liquidation is estimated without maintenance margin or funding, and a liquidated trade holds its slot until the demo closes.</small></p>
+{% endmacro %}

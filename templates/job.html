@@ -1,0 +1,3 @@
+{% if job.running or pending %}<div class=card id=job>{% if job.running %}<b id=jobtext>{{job.step}}…</b><small>The page stays usable. Results fill in when the download finishes.</small>
+<script>(function poll(){fetch("/job").then(r=>r.json()).then(j=>{if(j.running){document.getElementById("jobtext").textContent=j.step+(j.total?": "+j.done+" of "+j.total:"")+"…";setTimeout(poll,2000)}else{const f=document.querySelector("form[data-job]");f.auto.value="1";f.requestSubmit(f.querySelector("button[value=run]"))}}).catch(()=>setTimeout(poll,5000))})()</script>
+{% else %}{{pending}} trades are left out because their prices could not be downloaded.{% if job.error %} {{job.error}}{% endif %} Press Run to try again.{% endif %}</div>{% endif %}

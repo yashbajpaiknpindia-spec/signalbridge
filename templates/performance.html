@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% from "macros.html" import table, num %}{% block body %}<h2>Performance by demo account</h2><div class=scroll><table>
+<tr><th>No.<th>Account<th>Open<th>Missed<th>Closed trades<th>Gross ₹<th>Net ₹<th>Wins<th>Average return %<th>Worst drawdown<th>Average hold (min)
+{% for r in rows %}<tr><td><b>{{loop.index}}</b><td>{{r.name}}<td><b>{{r.opened_now}}</b><td><b>{{r.missed}}</b><td><b>{{r.n}}</b><td>{{num(r.pnl,true)}}<td>{{num(r.net,true)}}<td><b>{{r.wins or 0}}</b><td>{{num(r.roi,true)}}<td>{{num(r.dd,true)}}<td>{{num(r.mins)}}{% endfor %}</table></div>{{table(trades)}}{% endblock %}

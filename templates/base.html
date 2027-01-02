@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Market Shaker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel=stylesheet>
+<style>
+:root{--bg:#f2f4fb;--card:#fff;--ink:#000;--line:#e1e5f2;--up:#00854f;--down:#d6293e;--accent:#5b3df5;--soft:#ece8ff}
+[data-theme=dark]{--bg:#0b0d1a;--card:#151830;--ink:#fff;--line:#282d50;--up:#2ee59d;--down:#ff6075;--accent:#9d8bff;--soft:#262150}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Inter,system-ui,sans-serif}a{color:var(--accent)}
+.side{position:fixed;inset:0 auto 0 0;width:230px;background:var(--card);border-right:1px solid var(--line);padding:20px 14px;z-index:5}
+.brand{display:block;font-size:20px;font-weight:800;color:var(--accent);margin:0 8px 22px}
+.side a.item{display:block;padding:12px 14px;margin:4px 0;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600}.side a.item:hover{background:var(--soft)}.side a.on{background:var(--accent)!important;color:var(--card)!important}
+.page{margin-left:230px}header{position:sticky;top:0;z-index:4;display:flex;gap:12px;align-items:center;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line)}header b{flex:1;font-size:18px}#menu{display:none}
+main{max-width:1200px;margin:auto;padding:20px 24px 50px}h2{font-size:18px}b{font-weight:800;font-variant-numeric:tabular-nums}.up{color:var(--up)}.down{color:var(--down)}
+.card,.scroll,form,.stats{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;box-shadow:0 4px 16px #0000000d}.card,form,.stats{padding:16px 18px}
+.hero{border-top:5px solid var(--accent);background:linear-gradient(135deg,var(--soft),var(--card))}.hero>b{display:block;font-size:36px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;align-items:start;margin-bottom:14px}.cards .card{margin:0;border-left:5px solid var(--up)}.cards .card.short{border-left-color:var(--down)}.cards .card.averaged{border:2px solid #e8a317;border-left-width:8px;background:linear-gradient(135deg,#e8a31722,var(--card))}.avgtag{background:#e8a317;color:#000;border-radius:6px;padding:2px 7px;font-size:11px}
+summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}summary span:last-child{text-align:right}small{display:block;margin-top:5px;line-height:1.5}
+.grid,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.grid{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.grid b,.stats b{display:block;margin-top:4px;overflow-wrap:anywhere}.stats b{font-size:21px}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}input,select,button{font:inherit;min-height:42px;max-width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{font-weight:700;cursor:pointer;background:var(--accent);border-color:var(--accent);color:var(--card)}button.down{background:var(--down);border-color:var(--down);color:var(--card)}button:disabled{opacity:.5}label input{display:block;width:150px;margin-top:4px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{background:var(--soft)}th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+@media(max-width:800px){.side{transform:translateX(-100%);transition:.2s}.nav-open .side{transform:none;box-shadow:0 0 0 100vmax #0008}.page{margin:0}#menu{display:block}header,main{padding-left:14px;padding-right:14px}form>*,label input{width:100%}}
+:root{--bg:#f4f6f9;--card:#fff;--line:#e3e8ef;--accent:#1652f0;--soft:#eaf0ff}[data-theme=dark]{--bg:#0a0e17;--card:#121826;--line:#232c3f;--accent:#5b8cff;--soft:#1a2540}
+.card,.scroll,form,.stats{border-radius:10px;box-shadow:0 1px 3px #0000001a}.hero{background:var(--card)}h2{letter-spacing:-.3px;margin:24px 0 12px}th{font-size:12px;text-transform:uppercase}input,select,button{border-radius:8px}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.theme||"dark"}catch(e){}
+function flip(){let d=document.documentElement.dataset;d.theme=d.theme=="light"?"dark":"light";try{localStorage.theme=d.theme}catch(e){}}</script>
+<aside class=side><span class=brand>Market Shaker</span>{% for u,n in [('/','Ongoing trades'),('/closed','Closed trades'),('/sim','Simulation'),('/analysis','Missed and weaknesses'),('/compare','Demo vs mine'),('/performance','Accounts'),('/telemetry','Telemetry'),('/settings','Settings')] %}<a href="{{u}}" class="item {{'on' if request.path==u}}">{{n}}</a>{% endfor %}</aside>
+<div class=page><header><button id=menu aria-label="Open menu" onclick="event.stopPropagation();document.body.classList.toggle('nav-open')">☰</button><b>Market Shaker</b><button onclick=flip()>Light / Dark</button></header>
+<main>{% block body %}{% endblock %}</main></div>
+<script>
+addEventListener("submit",e=>{const x=e.submitter;if(!e.defaultPrevented&&x)setTimeout(()=>{x.disabled=true;x.textContent="Working…"})});
+{% if refresh %}async function tick(){try{if(!document.hidden){const r=await fetch(location.href);if(r.ok){const m=document.querySelector("main"),open=[...m.querySelectorAll("details[open]")].map(d=>d.id),n=new DOMParser().parseFromString(await r.text(),"text/html").querySelector("main");open.forEach(i=>{const d=n.querySelector("#"+i);if(d)d.open=true});m.innerHTML=n.innerHTML}}}catch(e){}setTimeout(tick,{{refresh*1000}})}
+setTimeout(tick,{{refresh*1000}});{% endif %}
+</script>
+<script>addEventListener("click",e=>{if(!e.target.closest(".side"))document.body.classList.remove("nav-open")});addEventListener("pageshow",e=>{if(e.persisted)location.reload()})</script>
